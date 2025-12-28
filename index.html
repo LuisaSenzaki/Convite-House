@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Open House — Convite</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fbfaf8;
+        --accent: #6df59f; /* verde lacre */
+        --muted: white;
+        --card-radius: 24px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: url(./assets/bg-body.png) center/cover no-repeat;
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        color: #222;
+        padding: 20px;
+      }
+
+      /* Phone frame */
+      .phone {
+        width: 360px;
+        max-width: 94vw;
+        height: 720px;
+        border-radius: 36px;
+        box-shadow: 0 20px 50px rgba(20, 30, 40, 0.12);
+        position: relative;
+        overflow: hidden;
+        border: 6px solid #0f0f0f08;
+      }
+
+      /* Invite area */
+      .invite {
+        width: 100%;
+        height: 100%;
+        padding: 26px 20px;
+        display: flex;
+        gap: 10px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        background: url(./assets/bg-swamp-3.jpg) center/cover no-repeat;
+        backdrop-filter: blur(100%);
+      }
+
+      /* Names on top-right */
+      .names {
+        text-align: center;
+        font-family: "Playfair Display", serif;
+        color: var(--accent);
+      }
+      .names .couple { font-size: 20px; font-weight: 700; letter-spacing: 0.6px; display: block; }
+      .names .sub { font-size: 12px; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
+
+      /* Envelope center */
+      .envelope-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+
+      /* NOVO: envelope como imagem */
+      .envelope-img {
+        width: 220px;
+        height: 140px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        border-radius: 10px;
+        box-shadow: 0 10px 22px rgba(20, 30, 40, 0.12);
+        cursor: pointer;
+        transition: transform 0.25s ease, box-shadow 0.25s;
+        display: inline-flex;
+        overflow: hidden;
+      }
+      .envelope-img:hover { transform: translateY(-6px); box-shadow: 0 18px 36px rgba(20, 30, 40, 0.14); }
+      .envelope-img:focus-visible { outline: 3px solid rgba(109, 245, 159, 0.55); outline-offset: 4px; }
+      .envelope-img img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+      /* click hint */
+      .hint { font-size: 13px; color: var(--muted); letter-spacing: 0.6px; text-transform: uppercase; margin-top: 2px; }
+
+      /* Modal (full-screen card) */
+      .modal {
+        position: absolute;
+        inset: 0;
+        background: rgba(10, 10, 10, 0.35);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 40;
+      }
+      .modal.show { display: flex; }
+      .modal-card {
+        width: 92%;
+        max-width: 520px;
+        background: #fff;
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 20px 60px rgba(10, 20, 30, 0.25);
+      }
+      .modal-card h2 {
+        margin: 6px 0 6px;
+        font-family: "Playfair Display", serif;
+        text-align: center;
+        color: var(--accent);
+      }
+      .modal-card p { color: #444; margin-bottom: 12px; text-align: center; }
+
+      .details-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+
+      .btn {
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        background: var(--accent);
+        color: white;
+      }
+      .btn.secondary { background: #eee; color: #333; }
+
+      /* small screen adjustments */
+      @media (max-width: 420px) {
+        .envelope-img { width: 190px; height: 120px; }
+        .names .couple { font-size: 18px; }
+        .phone { height: 760px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="phone" role="region" aria-label="Convite Open House">
+      <div class="invite">
+        <!-- names -->
+        <div class="names" aria-hidden="true">
+          <span class="couple" id="topNames">Carla &amp; Jorge</span>
+          <span class="sub">Open House LuDu</span>
+        </div>
+
+        <!-- envelope (agora é imagem) -->
+        <div class="envelope-wrap">
+          <button
+            class="envelope-img"
+            id="envelope"
+            type="button"
+            aria-label="Abrir convite"
+            title="Abrir convite"
+          >
+            <img
+              src="./assets/cconvite-casa.png"
+              alt="Abrir convite"
+              width="220"
+              height="140"
+              loading="lazy"
+            />
+          </button>
+          <div class="hint">Abra o Convite</div>
+        </div>
+
+        <!-- modal with details (RSVP button and guest list REMOVED) -->
+        <div class="modal" id="modal" aria-hidden="true">
+          <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div style="width: 100%; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+              <img src="./assets/couple.jpg" alt="Casal" width="100%" height="auto" loading="lazy" style="border-radius: 20px;"/>
+            </div>
+
+            <h2 id="modalTitle">Open House LuDu</h2>
+            <p id="modalText">
+              Nós, <strong id="modalNames">Luisa &amp; Eduardo</strong>,
+              gostaríamos de receber você para conhecer o nosso primeiro lar. Venha
+              tomar um café e bater um papo conosco!
+            </p>
+
+            <div class="details-row">
+              <div style="min-width: 160px">
+                <strong>Quando</strong>
+                <div id="when" style="color: #444; margin-top: 6px">Sábado, 14 de Março · 16:00</div>
+              </div>
+              <div style="min-width: 160px">
+                <strong>Onde</strong>
+                <div id="where" style="color: #444; margin-top: 6px">Espaço Jardim do Sol — Av. das Flores, 123</div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 6px">
+              <a id="mapLink" class="btn secondary" href="#" target="_blank" rel="noopener">Mapa</a>
+              <button class="btn secondary" id="closeModal">Fechar</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <script>
+      // ====== CONFIGURE AQUI ======
+      const EVENT = {
+        id: "openhouse-001",
+        names: "Luisa & Eduardo",
+        whenText: "Sábado, 31 de Janeiro · 15:30",
+        whereText: "Rua Santa Adélia, 319 - Vila São Pedro, Santo André - SP",
+        mapsQuery: "R.+Santa+Ad%C3%A9lia+319+Santo+Andr%C3%A9+SP"
+      };
+
+      // ====== ELEMENTS ======
+      const envelope = document.getElementById("envelope");
+      const modal = document.getElementById("modal");
+      const closeModalBtn = document.getElementById("closeModal");
+      const topNames = document.getElementById("topNames");
+      const modalNames = document.getElementById("modalNames");
+      const whenEl = document.getElementById("when");
+      const whereEl = document.getElementById("where");
+      const mapLink = document.getElementById("mapLink");
+
+      // populate text
+      topNames.textContent = EVENT.names;
+      modalNames.textContent = EVENT.names;
+      whenEl.textContent = EVENT.whenText;
+      whereEl.textContent = EVENT.whereText;
+      mapLink.href = "https://www.google.com/maps/search/?api=1&query=" + EVENT.mapsQuery;
+
+      // ====== Open invite ======
+      function openInvite() {
+        modal.classList.add("show");
+        modal.setAttribute("aria-hidden", "false");
+      }
+      function closeInvite() {
+        modal.classList.remove("show");
+        modal.setAttribute("aria-hidden", "true");
+      }
+      envelope.addEventListener("click", openInvite);
+      closeModalBtn.addEventListener("click", closeInvite);
+
+      // keyboard escape closes modal
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeInvite();
+      });
+
+      // close modal when clicking backdrop
+      document.getElementById("modal").addEventListener("click", (ev) => {
+        if (ev.target === document.getElementById("modal")) closeInvite();
+      });
+    </script>
+  </body>
+</html>
